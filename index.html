@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="focus">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>25:00 - Focus | Pomofocus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8" />
+            <path d="M12 9v4l2.5 2.5" />
+            <path d="M5 3 2 6" />
+            <path d="m22 6-3-3" />
+            <path d="M12 2v3" />
+          </svg>
+        </span>
+        <h1 class="brand-title">Pomofocus</h1>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="settings-toggle-btn"
+          class="icon-btn"
+          aria-label="Open timer settings"
+          aria-expanded="false"
+          aria-controls="settings-dialog"
+          title="Settings"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="icon-btn"
+          aria-label="Toggle dark mode"
+          aria-pressed="false"
+          title="Toggle theme"
+        >
+          <!-- Sun icon (shown in dark mode) -->
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Workspace -->
+    <main class="main-grid">
+      <!-- Left Column: Pomodoro Timer -->
+      <section class="card timer-card" aria-labelledby="timer-heading">
+        <h2 id="timer-heading" class="sr-only">Pomodoro Timer</h2>
+
+        <!-- Mode Tabs -->
+        <div class="mode-tabs" role="tablist" aria-label="Timer modes">
+          <button
+            type="button"
+            role="tab"
+            class="mode-tab is-active"
+            id="tab-focus"
+            data-mode="focus"
+            aria-selected="true"
+          >
+            Focus
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="mode-tab"
+            id="tab-short-break"
+            data-mode="short-break"
+            aria-selected="false"
+          >
+            Short Break
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="mode-tab"
+            id="tab-long-break"
+            data-mode="long-break"
+            aria-selected="false"
+          >
+            Long Break
+          </button>
+        </div>
+
+        <!-- Circular SVG Progress Ring -->
+        <div class="timer-ring-wrapper">
+          <svg class="timer-ring" viewBox="0 0 240 240" aria-hidden="true">
+            <circle class="timer-ring-track" cx="120" cy="120" r="106" />
+            <circle
+              id="timer-progress-circle"
+              class="timer-ring-progress"
+              cx="120"
+              cy="120"
+              r="106"
+            />
+          </svg>
+
+          <div class="timer-center">
+            <span id="timer-mode-label" class="timer-mode-label">Focus</span>
+            <time
+              id="timer-display"
+              class="timer-display"
+              role="timer"
+              aria-live="polite"
+              aria-atomic="true"
+            >25:00</time>
+            <span id="session-cycle-label" class="session-cycle-label">Session 1 of 4</span>
+          </div>
+        </div>
+
+        <!-- Screen reader status announcements -->
+        <div id="timer-sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+        <!-- Timer Controls -->
+        <div class="timer-controls">
+          <button
+            type="button"
+            id="reset-btn"
+            class="btn btn-secondary btn-icon"
+            aria-label="Reset timer (R)"
+            title="Reset (R)"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="start-pause-btn"
+            class="btn btn-primary btn-lg"
+            aria-label="Start timer (Space)"
+          >
+            <svg id="play-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 3 20 12 6 21 6 3" />
+            </svg>
+            <svg id="pause-icon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+            <span id="start-pause-label">Start</span>
+          </button>
+
+          <button
+            type="button"
+            id="skip-btn"
+            class="btn btn-secondary btn-icon"
+            aria-label="Skip to next session"
+            title="Skip session"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 4 15 12 5 20 5 4" />
+              <line x1="19" y1="5" x2="19" y2="19" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Keyboard shortcut hint -->
+        <p class="shortcut-hint">
+          <kbd>Space</kbd> Start / Pause &middot; <kbd>R</kbd> Reset
+        </p>
+
+        <!-- Current Focus Task Banner -->
+        <div class="current-focus-box" aria-live="polite">
+          <span class="current-focus-kicker">Current Focus</span>
+          <p id="current-focus-title" class="current-focus-title is-empty">
+            Select a task to focus on
+          </p>
+        </div>
+      </section>
+
+      <!-- Right Column: Task Tracker & Daily Stats -->
+      <section class="card tasks-card" aria-labelledby="tasks-heading">
+        <div class="tasks-header">
+          <div>
+            <h2 id="tasks-heading" class="section-title">Tasks</h2>
+            <p class="section-subtitle">Track what you are working on today</p>
+          </div>
+          <button
+            type="button"
+            id="clear-completed-btn"
+            class="btn-text"
+            disabled
+          >
+            Clear completed
+          </button>
+        </div>
+
+        <!-- Daily Stats Strip -->
+        <div class="stats-strip" aria-label="Daily statistics">
+          <div class="stat-item">
+            <span id="stat-pomodoros" class="stat-value">0</span>
+            <span class="stat-label">Pomodoros</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <span id="stat-tasks" class="stat-value">0</span>
+            <span class="stat-label">Tasks Done</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <span id="stat-focus-time" class="stat-value">0m</span>
+            <span class="stat-label">Focus Time</span>
+          </div>
+        </div>
+
+        <!-- Add Task Form -->
+        <form id="task-form" class="task-form" autocomplete="off">
+          <label for="task-input" class="sr-only">Add a new task</label>
+          <input
+            type="text"
+            id="task-input"
+            class="task-input"
+            placeholder="What are you working on?"
+            maxlength="140"
+            required
+          />
+          <div class="est-input-group" title="Estimated pomodoros">
+            <label for="task-est-input" class="est-label">Est</label>
+            <input
+              type="number"
+              id="task-est-input"
+              class="est-input"
+              min="1"
+              max="20"
+              value="1"
+              aria-label="Estimated pomodoros"
+            />
+          </div>
+          <button type="submit" class="btn btn-primary btn-add">Add</button>
+        </form>
+
+        <!-- Filter Tabs -->
+        <div class="task-filters" role="group" aria-label="Filter tasks">
+          <button type="button" class="filter-btn is-active" data-filter="all">All</button>
+          <button type="button" class="filter-btn" data-filter="active">Active</button>
+          <button type="button" class="filter-btn" data-filter="completed">Completed</button>
+          <span id="task-count-badge" class="task-count-badge">0 tasks</span>
+        </div>
+
+        <!-- Task List -->
+        <ul id="task-list" class="task-list" aria-label="Task list"></ul>
+
+        <!-- Empty State -->
+        <div id="tasks-empty" class="empty-state">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+          <p id="empty-state-message" class="empty-state-text">
+            No tasks yet. Add one above to get started!
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-backdrop" class="modal-backdrop hidden" aria-hidden="true">
+    <div
+      id="settings-dialog"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+    >
+      <div class="modal-header">
+        <h2 id="settings-title" class="modal-title">Timer Settings</h2>
+        <button
+          type="button"
+          id="settings-close-btn"
+          class="icon-btn"
+          aria-label="Close settings"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="settings-form" class="modal-body">
+        <div class="settings-grid">
+          <div class="field">
+            <label for="setting-focus" class="field-label">Focus (min)</label>
+            <input
+              type="number"
+              id="setting-focus"
+              class="field-input"
+              min="1"
+              max="120"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="setting-short-break" class="field-label">Short Break (min)</label>
+            <input
+              type="number"
+              id="setting-short-break"
+              class="field-input"
+              min="1"
+              max="60"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="setting-long-break" class="field-label">Long Break (min)</label>
+            <input
+              type="number"
+              id="setting-long-break"
+              class="field-input"
+              min="1"
+              max="90"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="settings-toggles">
+          <label class="toggle-row" for="setting-sound">
+            <span>Play chime when session ends</span>
+            <input type="checkbox" id="setting-sound" class="toggle-checkbox" />
+          </label>
+          <label class="toggle-row" for="setting-notifications">
+            <span>Browser notifications</span>
+            <input type="checkbox" id="setting-notifications" class="toggle-checkbox" />
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="settings-reset-defaults" class="btn-text">
+            Reset defaults
+          </button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
