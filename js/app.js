@@ -126,9 +126,24 @@
      3. Application State
      ======================================================================== */
   const MODE_META = {
-    focus: { label: 'Focus', settingKey: 'focus' },
-    'short-break': { label: 'Short Break', settingKey: 'shortBreak' },
-    'long-break': { label: 'Long Break', settingKey: 'longBreak' },
+    focus: {
+      label: 'Focus',
+      settingKey: 'focus',
+      maxMinutes: 120,
+      presets: [15, 25, 45, 60],
+    },
+    'short-break': {
+      label: 'Short Break',
+      settingKey: 'shortBreak',
+      maxMinutes: 60,
+      presets: [3, 5, 10, 15],
+    },
+    'long-break': {
+      label: 'Long Break',
+      settingKey: 'longBreak',
+      maxMinutes: 90,
+      presets: [10, 15, 20, 30],
+    },
   };
 
   const SESSIONS_BEFORE_LONG_BREAK = 4;
@@ -189,6 +204,10 @@
     pauseIcon: document.getElementById('pause-icon'),
     resetBtn: document.getElementById('reset-btn'),
     skipBtn: document.getElementById('skip-btn'),
+    durationDecBtn: document.getElementById('duration-dec-btn'),
+    durationIncBtn: document.getElementById('duration-inc-btn'),
+    quickDurationInput: document.getElementById('quick-duration-input'),
+    durationPresets: document.getElementById('duration-presets'),
     currentFocusTitle: document.getElementById('current-focus-title'),
 
     // Tasks & Stats
@@ -243,9 +262,26 @@
       els.html.setAttribute('data-mode', mode);
       UI.renderTimer();
       UI.renderModeTabs();
+      UI.renderQuickDuration();
       if (announce) {
         UI.announce(`${MODE_META[mode].label} mode selected.`);
       }
+    },
+
+    setActiveDuration(minutes) {
+      const mode = state.timer.mode;
+      const meta = MODE_META[mode];
+      const clamped = Math.min(meta.maxMinutes, Math.max(1, Math.round(Number(minutes) || 1)));
+
+      state.settings[meta.settingKey] = clamped;
+      Storage.set(STORAGE_KEYS.SETTINGS, state.settings);
+
+      this.pause({ silent: true });
+      state.timer.totalMs = clamped * 60 * 1000;
+      state.timer.remainingMs = state.timer.totalMs;
+      UI.renderTimer();
+      UI.renderQuickDuration();
+      UI.announce(`${meta.label} duration set to ${clamped} minutes.`);
     },
 
     start() {
@@ -550,6 +586,30 @@
       });
     },
 
+    renderQuickDuration() {
+      const meta = MODE_META[state.timer.mode];
+      const currentMinutes = Math.max(1, Number(state.settings[meta.settingKey]) || DEFAULT_SETTINGS[meta.settingKey]);
+
+      els.quickDurationInput.max = String(meta.maxMinutes);
+      els.quickDurationInput.value = String(currentMinutes);
+      els.durationDecBtn.disabled = currentMinutes <= 1;
+      els.durationIncBtn.disabled = currentMinutes >= meta.maxMinutes;
+
+      els.durationPresets.textContent = '';
+      meta.presets.forEach((presetMinutes) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-chip';
+        if (presetMinutes === currentMinutes) {
+          btn.classList.add('is-active');
+        }
+        btn.textContent = `${presetMinutes}m`;
+        btn.setAttribute('aria-label', `Set ${meta.label} duration to ${presetMinutes} minutes`);
+        btn.addEventListener('click', () => Timer.setActiveDuration(presetMinutes));
+        els.durationPresets.appendChild(btn);
+      });
+    },
+
     renderCurrentFocus() {
       const activeTask = state.tasks.find((t) => t.id === state.activeTaskId);
       if (activeTask) {
@@ -776,6 +836,29 @@
     els.resetBtn.addEventListener('click', () => Timer.reset());
     els.skipBtn.addEventListener('click', () => Timer.skip());
 
+    // Quick duration controls
+    els.durationDecBtn.addEventListener('click', () => {
+      const key = MODE_META[state.timer.mode].settingKey;
+      Timer.setActiveDuration((Number(state.settings[key]) || 1) - 1);
+    });
+
+    els.durationIncBtn.addEventListener('click', () => {
+      const key = MODE_META[state.timer.mode].settingKey;
+      Timer.setActiveDuration((Number(state.settings[key]) || 1) + 1);
+    });
+
+    els.quickDurationInput.addEventListener('change', () => {
+      Timer.setActiveDuration(els.quickDurationInput.value);
+    });
+
+    els.quickDurationInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        Timer.setActiveDuration(els.quickDurationInput.value);
+        els.quickDurationInput.blur();
+      }
+    });
+
     // Task form
     els.taskForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -840,6 +923,7 @@
         state.timer.remainingMs = state.timer.totalMs;
         UI.renderTimer();
       }
+      UI.renderQuickDuration();
 
       UI.closeSettings();
       UI.announce('Settings saved.');

@@ -187,6 +187,48 @@
           </button>
         </div>
 
+        <!-- Quick Duration Controls -->
+        <div class="quick-duration" aria-label="Quick duration adjustment">
+          <div class="duration-stepper">
+            <button
+              type="button"
+              id="duration-dec-btn"
+              class="stepper-btn"
+              aria-label="Decrease duration by 1 minute"
+              title="Decrease 1 min"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+            <label for="quick-duration-input" class="sr-only">Duration in minutes</label>
+            <div class="duration-input-wrap">
+              <input
+                type="number"
+                id="quick-duration-input"
+                class="duration-input"
+                min="1"
+                max="120"
+                value="25"
+              />
+              <span class="duration-unit" aria-hidden="true">min</span>
+            </div>
+            <button
+              type="button"
+              id="duration-inc-btn"
+              class="stepper-btn"
+              aria-label="Increase duration by 1 minute"
+              title="Increase 1 min"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+          </div>
+          <div id="duration-presets" class="duration-presets" role="group" aria-label="Duration presets"></div>
+        </div>
+
         <!-- Keyboard shortcut hint -->
         <p class="shortcut-hint">
           <kbd>Space</kbd> Start / Pause &middot; <kbd>R</kbd> Reset
