@@ -16,10 +16,14 @@
     THEME: 'pomofocus_theme_v1',
   };
 
+  const ACCENT_COLORS = ['coral', 'orange', 'green', 'blue', 'purple'];
+
   const DEFAULT_SETTINGS = {
     focus: 25,
     shortBreak: 5,
     longBreak: 15,
+    dailyGoal: 8,
+    accentColor: 'coral',
     soundEnabled: true,
     notificationsEnabled: false,
   };
@@ -223,6 +227,10 @@
     statPomodoros: document.getElementById('stat-pomodoros'),
     statTasks: document.getElementById('stat-tasks'),
     statFocusTime: document.getElementById('stat-focus-time'),
+    goalProgressbar: document.getElementById('goal-progressbar'),
+    goalProgressFill: document.getElementById('goal-progress-fill'),
+    goalCaption: document.getElementById('goal-caption'),
+    goalReachedBadge: document.getElementById('goal-reached-badge'),
 
     // Theme & Settings Modal
     themeToggleBtn: document.getElementById('theme-toggle-btn'),
@@ -233,6 +241,8 @@
     settingFocus: document.getElementById('setting-focus'),
     settingShortBreak: document.getElementById('setting-short-break'),
     settingLongBreak: document.getElementById('setting-long-break'),
+    settingDailyGoal: document.getElementById('setting-daily-goal'),
+    accentSwatches: document.querySelectorAll('.accent-swatch'),
     settingSound: document.getElementById('setting-sound'),
     settingNotifications: document.getElementById('setting-notifications'),
     settingsResetDefaults: document.getElementById('settings-reset-defaults'),
@@ -624,9 +634,19 @@
     renderStats() {
       ensureStatsDate();
       const completedTasksCount = state.tasks.filter((t) => t.completed).length;
-      els.statPomodoros.textContent = String(state.stats.pomodoros);
+      const pomodorosToday = state.stats.pomodoros;
+      const dailyGoal = Math.min(24, Math.max(1, Number(state.settings.dailyGoal) || DEFAULT_SETTINGS.dailyGoal));
+      const pct = Math.min(100, Math.round((pomodorosToday / dailyGoal) * 100));
+
+      els.statPomodoros.textContent = String(pomodorosToday);
       els.statTasks.textContent = String(completedTasksCount);
       els.statFocusTime.textContent = this.formatDurationMinutes(state.stats.focusMinutes);
+
+      els.goalProgressbar.setAttribute('aria-valuemax', String(dailyGoal));
+      els.goalProgressbar.setAttribute('aria-valuenow', String(pomodorosToday));
+      els.goalProgressFill.style.width = `${pct}%`;
+      els.goalCaption.textContent = `${pomodorosToday} / ${dailyGoal} pomodoros today`;
+      els.goalReachedBadge.classList.toggle('hidden', pomodorosToday < dailyGoal);
     },
 
     renderTasks() {
@@ -799,10 +819,20 @@
       this.applyTheme(nextTheme);
     },
 
+    applyAccent(color) {
+      const valid = ACCENT_COLORS.includes(color) ? color : DEFAULT_SETTINGS.accentColor;
+      els.html.setAttribute('data-accent', valid);
+      els.accentSwatches.forEach((swatch) => {
+        swatch.checked = swatch.value === valid;
+      });
+    },
+
     openSettings() {
       els.settingFocus.value = state.settings.focus;
       els.settingShortBreak.value = state.settings.shortBreak;
       els.settingLongBreak.value = state.settings.longBreak;
+      els.settingDailyGoal.value = Math.min(24, Math.max(1, Number(state.settings.dailyGoal) || DEFAULT_SETTINGS.dailyGoal));
+      this.applyAccent(state.settings.accentColor);
       els.settingSound.checked = Boolean(state.settings.soundEnabled);
       els.settingNotifications.checked = Boolean(state.settings.notificationsEnabled);
 
@@ -887,10 +917,27 @@
       }
     });
 
+    els.accentSwatches.forEach((swatch) => {
+      swatch.addEventListener('change', () => {
+        if (!swatch.checked) return;
+        const chosen = ACCENT_COLORS.includes(swatch.value)
+          ? swatch.value
+          : DEFAULT_SETTINGS.accentColor;
+        state.settings.accentColor = chosen;
+        Storage.set(STORAGE_KEYS.SETTINGS, state.settings);
+        UI.applyAccent(chosen);
+        UI.announce(`Accent color set to ${chosen}.`);
+      });
+    });
+
     els.settingsResetDefaults.addEventListener('click', () => {
       els.settingFocus.value = DEFAULT_SETTINGS.focus;
       els.settingShortBreak.value = DEFAULT_SETTINGS.shortBreak;
       els.settingLongBreak.value = DEFAULT_SETTINGS.longBreak;
+      els.settingDailyGoal.value = DEFAULT_SETTINGS.dailyGoal;
+      state.settings.accentColor = DEFAULT_SETTINGS.accentColor;
+      Storage.set(STORAGE_KEYS.SETTINGS, state.settings);
+      UI.applyAccent(DEFAULT_SETTINGS.accentColor);
       els.settingSound.checked = DEFAULT_SETTINGS.soundEnabled;
       els.settingNotifications.checked = DEFAULT_SETTINGS.notificationsEnabled;
     });
@@ -901,6 +948,12 @@
       const focus = Math.min(120, Math.max(1, parseInt(els.settingFocus.value, 10) || 25));
       const shortBreak = Math.min(60, Math.max(1, parseInt(els.settingShortBreak.value, 10) || 5));
       const longBreak = Math.min(90, Math.max(1, parseInt(els.settingLongBreak.value, 10) || 15));
+      const dailyGoal = Math.min(24, Math.max(1, parseInt(els.settingDailyGoal.value, 10) || 8));
+      const selectedSwatch = document.querySelector('.accent-swatch:checked');
+      const accentColor =
+        selectedSwatch && ACCENT_COLORS.includes(selectedSwatch.value)
+          ? selectedSwatch.value
+          : state.settings.accentColor;
       const soundEnabled = els.settingSound.checked;
       let notificationsEnabled = els.settingNotifications.checked;
 
@@ -912,6 +965,8 @@
         focus,
         shortBreak,
         longBreak,
+        dailyGoal,
+        accentColor,
         soundEnabled,
         notificationsEnabled,
       };
@@ -924,6 +979,7 @@
         UI.renderTimer();
       }
       UI.renderQuickDuration();
+      UI.renderStats();
 
       UI.closeSettings();
       UI.announce('Settings saved.');
@@ -958,6 +1014,7 @@
 
   function init() {
     UI.applyTheme(state.theme);
+    UI.applyAccent(state.settings.accentColor);
     Timer.setMode('focus');
     UI.renderTimerControls();
     UI.renderTasks();

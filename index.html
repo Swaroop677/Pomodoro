@@ -1,9 +1,30 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="focus">
+<html lang="en" data-mode="focus" data-accent="coral">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>25:00 - Focus | Pomofocus</title>
+  <script>
+    (function () {
+      try {
+        var settingsRaw = localStorage.getItem('pomofocus_settings_v1');
+        if (settingsRaw) {
+          var settings = JSON.parse(settingsRaw);
+          var allowed = ['coral', 'orange', 'green', 'blue', 'purple'];
+          if (settings && allowed.indexOf(settings.accentColor) !== -1) {
+            document.documentElement.setAttribute('data-accent', settings.accentColor);
+          }
+        }
+        var themeRaw = localStorage.getItem('pomofocus_theme_v1');
+        if (themeRaw) {
+          var theme = JSON.parse(themeRaw);
+          if (theme === 'light' || theme === 'dark') {
+            document.documentElement.setAttribute('data-theme', theme);
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -278,6 +299,30 @@
           </div>
         </div>
 
+        <!-- Daily Goal Progress -->
+        <div class="goal-progress-section">
+          <div
+            id="goal-progressbar"
+            class="goal-track"
+            role="progressbar"
+            aria-label="Daily pomodoro goal progress"
+            aria-valuemin="0"
+            aria-valuemax="8"
+            aria-valuenow="0"
+          >
+            <div id="goal-progress-fill" class="goal-fill"></div>
+          </div>
+          <div class="goal-caption-row">
+            <span id="goal-caption" class="goal-caption">0 / 8 pomodoros today</span>
+            <span id="goal-reached-badge" class="goal-reached-badge hidden">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span>Goal reached 🎉</span>
+            </span>
+          </div>
+        </div>
+
         <!-- Add Task Form -->
         <form id="task-form" class="task-form" autocomplete="off">
           <label for="task-input" class="sr-only">Add a new task</label>
@@ -386,6 +431,64 @@
               min="1"
               max="90"
               required
+            />
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <label for="setting-daily-goal" class="field-label">Daily goal (pomodoros)</label>
+          <input
+            type="number"
+            id="setting-daily-goal"
+            class="field-input field-input-sm"
+            min="1"
+            max="24"
+            required
+          />
+        </div>
+
+        <div class="settings-row settings-row-stack">
+          <span id="accent-picker-label" class="field-label">Accent color</span>
+          <div
+            class="accent-swatches"
+            role="radiogroup"
+            aria-labelledby="accent-picker-label"
+          >
+            <input
+              type="radio"
+              name="accent-color"
+              value="coral"
+              class="accent-swatch swatch-coral"
+              aria-label="Coral accent"
+              checked
+            />
+            <input
+              type="radio"
+              name="accent-color"
+              value="orange"
+              class="accent-swatch swatch-orange"
+              aria-label="Orange accent"
+            />
+            <input
+              type="radio"
+              name="accent-color"
+              value="green"
+              class="accent-swatch swatch-green"
+              aria-label="Green accent"
+            />
+            <input
+              type="radio"
+              name="accent-color"
+              value="blue"
+              class="accent-swatch swatch-blue"
+              aria-label="Blue accent"
+            />
+            <input
+              type="radio"
+              name="accent-color"
+              value="purple"
+              class="accent-swatch swatch-purple"
+              aria-label="Purple accent"
             />
           </div>
         </div>
