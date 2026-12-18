@@ -1,3 +1,7 @@
+<p>
+  <img src="assets/icon.svg" width="64" height="64" alt="Pomofocus icon" />
+</p>
+
 # Pomofocus — Pomodoro Timer & Task Tracker
 
 A clean, calm, zero-dependency Pomodoro timer and task tracker built with plain HTML, CSS, and vanilla JavaScript. Designed to work directly by opening `index.html` in any modern browser.
